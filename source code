@@ -1,0 +1,34 @@
+int sensor_pin = A0;
+int output_value;
+bool pumpOn = false;
+int dryThreshold = 55;
+int wetThreshold = 65;
+void setup() {
+pinMode(3, OUTPUT);
+Serial.begin(9600);
+digitalWrite(3, HIGH); // Pump OFF
+Serial.println("WATER PUMPING!!");
+delay(2000);
+}
+void loop() {
+output_value = analogRead(sensor_pin);
+output_value = map(output_value, 300, 800, 0, 100);
+Serial.print("Moisture: ");
+Serial.print(output_value);
+Serial.println("%");
+// If soil is dry
+if (!pumpOn && output_value < dryThreshold) {
+digitalWrite(3, LOW);
+pumpOn = true;
+Serial.println("Pump turned ON (Soil dry)");
+delay(9000); // Let sensor stabilize
+}
+// If soil becomes wet
+else if (pumpOn && output_value >= wetThreshold) {
+digitalWrite(3, HIGH);
+pumpOn = false;
+Serial.println("Pump turned OFF (Soil moist)");
+delay(3000); // Prevent quick rechecking
+}
+delay(1000);
+}
